@@ -1,0 +1,20 @@
+/* Restore original Framer component motion without hydrating the original marketing copy. */
+.framer-1uwa5ya-container{position:relative!important;overflow:hidden;isolation:isolate}
+.sb-shader{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#070708}
+.sb-shader-fallback{position:absolute;inset:-14%;background: url("https://framerusercontent.com/images/oNev7qRhTvb76oiIS307zc0A9YM.png?width=1040&height=1120") center/cover no-repeat;animation:sbLiquid 17s ease-in-out infinite alternate;will-change:transform,filter}
+.sb-shader-engine{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.sb-shader-engine.sb-live{opacity:1}
+@keyframes sbLiquid{0%{transform:scale(1.03) rotate(-5deg) translate(-2%,1%);filter:hue-rotate(-8deg)}50%{transform:scale(1.16) rotate(2deg) translate(2%,-3%);filter:hue-rotate(4deg)}100%{transform:scale(1.07) rotate(6deg) translate(-1%,2%);filter:hue-rotate(-5deg)}}
+#main img[src^="/images/"]{object-fit:contain!important;object-position:center!important}
+#main img[src="/wordmark.svg"],#main img[src^="/mark"],#main img[src^="/person"]{object-fit:contain!important;object-position:center!important}
+[data-framer-name="Image Container"] img{object-fit:contain!important;object-position:center!important}
+[data-framer-name="Image Container"]{overflow:visible}
+.sb-ticker-track{width:max-content!important;max-width:none!important;opacity:1!important;will-change:transform;animation:sbTicker var(--sb-duration,28s) linear infinite!important}
+.sb-ticker-track:hover{animation-play-state:paused!important}
+@keyframes sbTicker{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--sb-distance,500px)))}}
+.sb-stat-value{font-variant-numeric:tabular-nums}
+[data-framer-name="Chart"] [data-code-component-plugin-id] div[style*="background-color"]{transition:background-color .15s ease!important}
+.sb-spinner{transform-origin:center;animation:sbSpin 2.8s linear infinite}
+@keyframes sbSpin{to{transform:rotate(360deg)}}
+@media(max-width:809px){#main img[src^="/images/"]{object-fit:contain!important}.sb-shader-fallback{inset:-10%}}
+@media(prefers-reduced-motion:reduce){.sb-shader-fallback,.sb-ticker-track,.sb-spinner{animation:none!important}.sb-shader-engine{display:none}}

@@ -48,9 +48,14 @@ for x in re.findall(imgpat,b):
  if m:
   k=m[1].split('?')[0]
   if k not in unique:unique.append(k)
-photos={0:'/images/aeronave.webp',7:'/images/retrato.webp',8:'/images/retrato.webp',9:'/images/palco.webp',10:'/images/players.jpg',11:'/images/livro.jpg',12:'/images/retrato.webp',13:'/images/aeronave.webp',14:'/images/retrato.webp',15:'/images/players.jpg',16:'/images/livro.jpg'}
+photos={0:'/wordmark.svg',2:'/images/retrato.webp',15:'/images/players.jpg',16:'/images/livro.jpg'}
+(out/'wordmark.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 47"><text x="0" y="32" font-family="Arial,sans-serif" font-size="29" font-weight="600" letter-spacing="-1.5" fill="#fff">Sandro Bello.</text></svg>')
+for i,label in enumerate(['JB','LN','JR','TB','PM','SB'],9):
+ svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="12" fill="#16161d"/><text x="50" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" fill="#82baff">'+label+'</text></svg>'
+ (out/('person'+str(i)+'.svg')).write_text(svg)
+ photos[i]='/person'+str(i)+'.svg'
 # Replace partner marks with neutral institutional wordmarks, not implied affiliations.
-for i,label in enumerate(['Talkers','Players','NOZA','Branding','Networking','Cognição'],1):
+for i,label in enumerate(['Talkers','Players','NOZA','Branding','Networking','Cognição'],3):
  svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 42"><text x="90" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="#a7a7aa">'+label+'</text></svg>'
  (out/('mark'+str(i)+'.svg')).write_text(svg)
  photos[i]='/mark'+str(i)+'.svg'
@@ -63,6 +68,8 @@ for i,k in enumerate(unique):
   x=re.sub(r'\s+srcset="[^"]*"','',x)
   x=re.sub(r'src="[^"]*"','src="'+dest+'"',x,count=1)
   x=re.sub(r'alt="[^"]*"','alt=""',x)
+  if dest.startswith('/images/') or dest.endswith('.svg'):
+   x=x.replace('object-fit:cover','object-fit:contain')
   return x
  b=re.sub(imgpat,swap,b)
 def link(m):
@@ -79,7 +86,9 @@ def link(m):
 b=re.sub(r'<a\b[^>]*>',link,b)
 s=head+'<body'+b
 extra='''<style>.sb-biography{margin-top:14px;color:#b8b8bb;max-width:100%;font-family:inherit}.sb-biography summary{cursor:pointer;color:inherit}.sb-biography p{font-size:14px;line-height:1.6;margin:14px 0}.sb-letter{animation:sbIn .65s both;animation-delay:calc(var(--i,0)*12ms)}@keyframes sbIn{from{opacity:0;transform:translateY(8px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}[data-framer-name="Made in Framer"],#framer-badge{display:none!important}.sb-expanded{height:auto!important;max-height:none!important;opacity:1!important;overflow:visible!important;display:flex!important}.sb-open{height:auto!important;overflow:visible!important}.sb-faq-extra{color:#aaa;font:14px/1.6 "Space Grotesk Variable",sans-serif;margin:12px 0;display:none}.sb-faq-extra.show{display:block}@media(prefers-reduced-motion:reduce){.sb-letter{animation:none}}</style><script>document.querySelectorAll('.sb-letter').forEach((e,i)=>e.style.setProperty('--i',i%40));document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{let t=document.getElementById(a.getAttribute('href').slice(1));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}}));const qs=[['O que é a Talkers?','Agência de palestrantes fundada por Sandro Bello.'],['O que é a Revista Players?','Veículo editorial dedicado ao universo empresarial.'],['O que é a NOZA?','Plataforma de inteligência artificial para reuniões de negócios.'],['Qual é a nova obra?','A Cognição por Trás da Fala, prevista para 2027.'],['Quais são suas formações?','Hipnose clínica, Master em PNL, negociação de reféns, estudos em psicanálise e graduação em Marketing em andamento.'],['Como entrar em contato?','Entre em contato pelo Instagram ou WhatsApp.']];for(const [q,a] of qs){for(const p of document.querySelectorAll('p')){if(p.textContent.trim()!==q)continue;const row=p.parentElement.parentElement;row.style.cursor='pointer';row.setAttribute('tabindex','0');row.setAttribute('role','button');const d=document.createElement('div');d.className='sb-faq-extra';d.textContent=a;row.after(d);const toggle=()=>{d.classList.toggle('show');row.setAttribute('aria-expanded',d.classList.contains('show'));if(d.classList.contains('show')){let n=row.parentElement;for(let i=0;i<3&&n;i++,n=n.parentElement)n.classList.add('sb-open')}};row.addEventListener('click',toggle);row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})}};</script>'''
-s=s.replace('</body>',extra+'</body>')
+s=s.replace('</body>',extra+'<link rel="stylesheet" href="/motion.css"><script defer src="/motion.js"></script><script type="module" src="/shader.mjs"></script></body>')
+for asset in ('motion.css','motion.js','shader.mjs'):
+ shutil.copy2(root/asset,out/asset)
 (out/'index.html').write_text(s,encoding='utf-8')
 shutil.copytree(root/'images',out/'images',dirs_exist_ok=True)
 print('Built original Framer structure, '+str(len(s))+' bytes')
