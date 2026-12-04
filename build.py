@@ -82,6 +82,22 @@ for i,k in enumerate(unique):
    x=x.replace('object-fit:cover','object-fit:contain')
   return x
  b=re.sub(imgpat,swap,b)
+# Restore the author's photo after the generic image substitution.
+# The inserted portrait is also present in the unique-image list, so it must not be overwritten by the initials mapping.
+def author_photo(m):
+ x=m[0]
+ x=re.sub(r'\s+srcset="[^"]*"','',x)
+ x=re.sub(r'src="[^"]*"','src="/images/retrato.webp"',x,count=1)
+ x=re.sub(r'\s+alt(?:="[^"]*")?(?=\s|>)','',x)
+ x=x.replace('<img','<img alt="Sandro Bello"',1)
+ if 'style="' in x:
+  x=re.sub(r'object-fit:\s*[^;"]+', 'object-fit:cover!important',x)
+  x=re.sub(r'object-position:\s*[^;"]+', 'object-position:center 35%!important',x)
+ return x
+b,n_avatar=re.subn(r'(<div class="framer-1fb7qoo"[^>]*>\s*<div[^>]*>)(<img\b[^>]*>)',lambda m:m[1]+author_photo(re.match(imgpat,m[2])),b)
+assert n_avatar>=1,'Author avatar mount not found'
+b,n_portrait=re.subn(r'(<figure class="sb-author-portrait">)(<img\b[^>]*>)',lambda m:m[1]+author_photo(re.match(imgpat,m[2])),b)
+assert n_portrait==1,'Author portrait mount not found'
 def link(m):
  x=m[0]
  href=re.search(r'href="([^"]+)"',x)
