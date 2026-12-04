@@ -89,6 +89,17 @@ extra='''<style>.sb-biography{margin-top:14px;color:#b8b8bb;max-width:100%;font-
 s=s.replace('</body>',extra+'<link rel="stylesheet" href="/motion.css"><script defer src="/motion.js"></script><script type="module" src="/shader.mjs"></script></body>')
 for asset in ('motion.css','motion.js','shader.mjs'):
  shutil.copy2(root/asset,out/asset)
+# Bundle the published original liquid gradient fragment and fallback images locally.
+shader_url='https://framerusercontent.com/sites/5MdSY1I8wdVvK6z7RQZYrI/LiquidGradient.DP59OK2M.mjs'
+shader_source=subprocess.check_output(['curl','-fLsS','--max-time','30',shader_url]).decode()
+fragments=re.findall(r'fragment:\s*`([\s\S]*?)`',shader_source)
+assert len(fragments)>=2 and 'u_colors' in fragments[-1], 'Original shader unavailable'
+(out/'hero-fragment.mjs').write_text('export default '+json.dumps(fragments[-1])+';')
+for label,image_id in [('desktop','oNev7qRhTvb76oiIS307zc0A9YM'),('tablet','Dr6doi8OU73mpvE5kUPMMpBK2eg'),('mobile','4vMLm3o54LFfdOauZTndNtCxOig')]:
+ try:
+  subprocess.run(['curl','-fLsS','--max-time','15','https://framerusercontent.com/images/'+image_id+'.png','-o',str(out/('hero-'+label+'.png'))],check=True)
+ except subprocess.CalledProcessError:
+  print('Hero fallback image not available:',label)
 (out/'index.html').write_text(s,encoding='utf-8')
 shutil.copytree(root/'images',out/'images',dirs_exist_ok=True)
 print('Built original Framer structure, '+str(len(s))+' bytes')
