@@ -26,6 +26,16 @@ def change(m):
   return m[1]+' '.join('<span style="white-space:nowrap">'+''.join('<span class="sb-letter" style="display:inline-block">'+html.escape(c)+'</span>' for c in w)+'</span>' for w in v.split())+m[4]
  return m[1]+html.escape(v)+m[4]
 b=re.sub(pat,change,b,flags=re.S)
+# Replace the empty original portrait component (a runtime-only canvas) with the author's photograph.
+portrait=r'(<div class="framer-mwaoct-container"[^>]*>)'
+b,n=re.subn(portrait,r'\1<figure class="sb-author-portrait"><img src="/images/retrato.webp" alt="Sandro Bello" decoding="async" loading="lazy"></figure>',b,count=1)
+assert n==1,'Portrait mount not found'
+# Insert editorial book feature in the existing books section.
+book='<figure class="sb-book-feature"><div class="sb-book-art"><img src="/images/livro.jpg" alt="Livro A Mente que Habita o Branding, de Sandro Bello" loading="lazy" decoding="async"></div><figcaption><span>OBRA PUBLICADA</span><h3>A Mente que Habita o Branding</h3><p>Uma investigação sobre o modo como a percepção, o comportamento humano e as experiências influenciam a construção de marcas e as decisões.</p></figcaption></figure>'
+b,n=re.subn(r'(<div class="framer-1eaes24"[^>]*>\s*<div[^>]*data-framer-name="Content Container"[^>]*>)',lambda m:m[1]+book,b,count=1)
+assert n==1,'Book feature mount not found'
+# Editorial copy, preserving the overall reference structure.
+b=b.replace('Conheça minha trajetória','Imagem, cognição e negócios').replace('03 — Trajetória','03 — Conexões').replace('Experiências que conectam pessoas e negócios','O que conecta minha trajetória').replace('06 — Experiências','06 — Relações e experiências').replace('Pessoas, projetos e relações profissionais','Pessoas e histórias que fazem parte da minha trajetória')
 for a,v in {'Curriculum':'Trajetória','Pricing':'Livros','Enroll Now':'Contato','Enroll for Oct 5 Bootcamp':'Conheça Sandro','See Curriculum':'Trajetória','Enroll in Core':'Conhecer livro','Apply for Mentorship':'Conhecer nova obra','Join the waitlist':'Entrar em contato','About Howard':'Sobre Sandro','X / Twitter':'Instagram','LinkedIn':'WhatsApp','Youtube':'Instagram','Privacy Policy':'Contato','Cookie Policy':'Sobre','Applied.':'Sandro Bello.'}.items():b=b.replace('>'+a+'<','>'+v+'<')
 # Preserve published layout, breakpoint classes, CSS and font assets; disable original hydration to retain edited content.
 s=head+'<body'+b
